@@ -1,0 +1,11 @@
+{
+  "experiment": "Silent Decoder Drift",
+  "n_classes": 10,
+  "trials_per_setting": 500,
+  "channel": "error-free",
+  "drift_model": "cyclic permutation of decoder labels",
+  "attestation": "random unique class challenges",
+  "mismatch_tolerance": 0,
+  "csv": "results/decoder_attestation_baseline.csv",
+  "plot": "results/figures/detection_vs_challenge_budget.png"
+}
