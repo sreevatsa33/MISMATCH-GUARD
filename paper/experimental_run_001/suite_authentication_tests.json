@@ -1,0 +1,8 @@
+{
+  "valid_message_accepted": true,
+  "modified_message_rejected": true,
+  "first_nonce_accepted": true,
+  "replayed_nonce_rejected": true,
+  "algorithm": "HMAC-SHA256",
+  "note": "Local integrity and nonce-state test; not a wireless security evaluation"
+}

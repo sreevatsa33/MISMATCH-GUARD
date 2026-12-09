@@ -1,0 +1,47 @@
+{
+  "experiment": "MISMATCH//GUARD channel-adaptive attestation",
+  "snr_values_db": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "drift_levels": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "seeds": [
+    12345,
+    54321,
+    98765
+  ],
+  "trials_per_seed_condition": 10000,
+  "challenge_budget": 5,
+  "strategies": [
+    "uncoded",
+    "fixed_repetition_3",
+    "channel_adaptive"
+  ],
+  "adaptive_repetition_policy": {
+    "snr_le_2_db": 5,
+    "snr_4_to_8_db": 3,
+    "snr_ge_10_db": 1
+  },
+  "channel": "Sionna AWGN",
+  "channel_quality_input": "Known simulated SNR (oracle)",
+  "limitations": [
+    "No learned semantic encoder or decoder",
+    "No imperfect SNR estimation in this experiment",
+    "No retransmission protocol or MAC scheduling",
+    "Repetition coding is a simplified reliability mechanism",
+    "Latency is represented by transmitted-symbol overhead, not measured wall-clock delay",
+    "Results do not establish performance in a deployed 6G network"
+  ]
+}

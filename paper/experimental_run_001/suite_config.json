@@ -1,0 +1,43 @@
+{
+  "suite": "MISMATCH-GUARD v0.2",
+  "seed": 20261209,
+  "device": "cpu",
+  "torch_version": "2.15.0",
+  "classes": 10,
+  "bits_per_class": 4,
+  "snr_values_db": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "drift_levels": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "frames": 80,
+  "frame_size": 128,
+  "application_messages_per_link_configuration": 10240,
+  "attestation_trials": 500,
+  "challenges_per_trial": 5,
+  "rayleigh_model": "Sionna RayleighBlockFading",
+  "rayleigh_coherence": "One flat-fading coefficient per frame",
+  "rayleigh_csi": "Perfect CSI and one noisy pilot per frame",
+  "control_channel": "AWGN round-trip without coding or retransmission",
+  "authentication": "Standalone HMAC-SHA256 and nonce-state test",
+  "limitations": [
+    "Four-bit BPSK class representation",
+    "No learned semantic encoder or decoder",
+    "No OFDM implementation",
+    "No 3GPP TR 38.901 channel implementation",
+    "No cryptographic key exchange",
+    "No secure hardware trust anchor"
+  ]
+}

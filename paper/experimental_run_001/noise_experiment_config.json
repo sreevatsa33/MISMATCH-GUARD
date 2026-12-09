@@ -1,0 +1,9 @@
+{
+  "experiment": "Channel Corruption vs Decoder Drift",
+  "n_classes": 10,
+  "trials_per_setting": 500,
+  "messages_per_trial": 200,
+  "challenge_count": 5,
+  "attestation_channel": "protected and error-free",
+  "data_channel": "independent symbol substitution"
+}

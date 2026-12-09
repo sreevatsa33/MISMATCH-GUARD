@@ -1,0 +1,46 @@
+{
+  "experiment": "Pilot-estimated channel-adaptive semantic attestation",
+  "classes": 10,
+  "bits_per_class": 4,
+  "challenges_per_trial": 5,
+  "trials_per_seed_condition": 10000,
+  "pilot_symbols_per_trial": 64,
+  "snr_values_db": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "drift_levels": [
+    0,
+    2
+  ],
+  "seeds": [
+    12345,
+    54321,
+    98765
+  ],
+  "strategies": [
+    "uncoded",
+    "fixed_repetition_3",
+    "oracle_adaptive",
+    "pilot_estimated_adaptive"
+  ],
+  "repetition_policy": {
+    "snr_le_2_db": 5,
+    "snr_le_8_db": 3,
+    "snr_gt_8_db": 1
+  },
+  "pilot_estimator": "Mean squared residual power from known unit BPSK pilots; estimated SNR = 10*log10(1/residual_power)",
+  "channel": "Sionna AWGN, real BPSK, unit symbol energy",
+  "assumptions": [
+    "The pilot and both attestation directions experience the same stationary AWGN SNR.",
+    "The receiver knows the transmitted pilot symbols.",
+    "The pilot-estimated strategy pays 64 pilot symbols per trial.",
+    "The oracle strategy is an upper-bound reference and assumes exact SNR knowledge.",
+    "The repetition thresholds are heuristic and are not optimized."
+  ]
+}

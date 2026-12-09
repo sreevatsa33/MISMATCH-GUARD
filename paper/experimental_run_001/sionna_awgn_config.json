@@ -1,0 +1,29 @@
+{
+  "framework": "NVIDIA Sionna",
+  "sionna_version": "2.2.1",
+  "channel": "AWGN",
+  "modulation": "BPSK",
+  "semantic_classes": 10,
+  "bits_per_class": 4,
+  "snr_db": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "drift_levels": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "trials": 200,
+  "messages_per_trial": 512,
+  "attestation_channel": "Idealized protected control channel",
+  "execution_device": "cpu"
+}
