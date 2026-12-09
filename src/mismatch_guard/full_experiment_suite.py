@@ -353,19 +353,16 @@ def transmit_control_labels(labels, snr_db, seed):
 
 def run_control_attestation(snr_db, drift, seed):
     rng = np.random.default_rng(seed)
-
-    total_probes = (
-        ATTESTATION_TRIALS
-        * CHALLENGES_PER_TRIAL
-    )
-
     mapping = drift_mapping(drift)
 
-    challenges = rng.integers(
-        0,
-        N_CLASSES,
-        size=total_probes
-    )
+    challenges = np.concatenate([
+        rng.choice(
+            N_CLASSES,
+            size=CHALLENGES_PER_TRIAL,
+            replace=False
+        )
+        for _ in range(ATTESTATION_TRIALS)
+    ])
 
     received_challenges = transmit_control_labels(
         challenges,
@@ -374,7 +371,7 @@ def run_control_attestation(snr_db, drift, seed):
     )
 
     responses = np.full(
-        total_probes,
+        len(challenges),
         15,
         dtype=np.int64
     )
@@ -391,38 +388,26 @@ def run_control_attestation(snr_db, drift, seed):
         seed + 2
     )
 
-    mismatches = (
-        received_responses != challenges
-    )
+    mismatches = received_responses != challenges
 
-    detections = 0
-    false_alarms = 0
-
-    for trial in range(ATTESTATION_TRIALS):
-        start = trial * CHALLENGES_PER_TRIAL
-        end = start + CHALLENGES_PER_TRIAL
-
-        trial_mismatch = np.any(
-            mismatches[start:end]
-        )
-
-        if drift == 0:
-            false_alarms += int(trial_mismatch)
-        else:
-            detections += int(trial_mismatch)
+    trial_mismatches = mismatches.reshape(
+        ATTESTATION_TRIALS,
+        CHALLENGES_PER_TRIAL
+    ).any(axis=1)
 
     if drift == 0:
+        false_alarms = int(trial_mismatches.sum())
+        detections = 0
         successes = false_alarms
-        low, high = wilson_interval(
-            successes,
-            ATTESTATION_TRIALS
-        )
     else:
+        detections = int(trial_mismatches.sum())
+        false_alarms = 0
         successes = detections
-        low, high = wilson_interval(
-            successes,
-            ATTESTATION_TRIALS
-        )
+
+    low, high = wilson_interval(
+        successes,
+        ATTESTATION_TRIALS
+    )
 
     return {
         "control_snr_db": snr_db,
@@ -434,7 +419,6 @@ def run_control_attestation(snr_db, drift, seed):
         "attestation_trials": ATTESTATION_TRIALS,
         "challenges_per_trial": CHALLENGES_PER_TRIAL
     }
-
 
 def run_challenge_budget_experiment():
     rng = np.random.default_rng(SEED + 100)
