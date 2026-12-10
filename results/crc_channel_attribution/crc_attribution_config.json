@@ -1,0 +1,31 @@
+{
+  "bit_error_probabilities": [
+    0.0,
+    0.001,
+    0.005,
+    0.01,
+    0.02,
+    0.05
+  ],
+  "drift_levels": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "seeds": [
+    12345,
+    54321,
+    98765
+  ],
+  "trials_per_condition_seed": 1000,
+  "challenge_count": 5,
+  "max_retries": 2,
+  "crc": "CRC-16/CCITT-FALSE",
+  "channel": "Binary symmetric bit-flip channel",
+  "feedback_assumption": "Ideal error-free one-bit ACK/NACK per frame attempt",
+  "probe_representation": "10-dimensional one-hot semantic feature vector",
+  "reference_label": "Held by transmitter and not transmitted in challenge payload"
+}
