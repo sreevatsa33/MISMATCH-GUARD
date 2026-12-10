@@ -9,3 +9,6 @@ results/*
 !results/figures/
 results/figures/*
 !results/figures/.gitkeep
+!results/crc_channel_attribution/
+!results/crc_channel_attribution/*.csv
+!results/crc_channel_attribution/*.json
