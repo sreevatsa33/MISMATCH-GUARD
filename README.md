@@ -1,374 +1,216 @@
 # MISMATCH//GUARD
 ### Receiver-Side Semantic Integrity Monitoring for AI-Native 6G Communications
 
-**An exploratory research prototype investigating semantic decoder drift detection under wireless-channel impairments.**
+An independent exploratory research project investigating semantic decoder drift detection, channel impairment attribution, and receiver-side semantic attestation.
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue)](https://www.python.org/)
-[![Framework](https://img.shields.io/badge/Simulation-Sionna-orange)](https://nvlabs.github.io/sionna/)
-[![Research](https://img.shields.io/badge/Status-Exploratory%20Research-purple)]()
+[![Simulation](https://img.shields.io/badge/Simulation-Sionna-orange)](https://nvlabs.github.io/sionna/)
+[![Research](https://img.shields.io/badge/Status-Exploratory%20Research-purple)](LICENSE)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 
----
+## Research motivation
 
-## 1. Research Motivation
+A receiver can successfully receive transmitted information yet interpret it differently from the transmitter because its semantic task model or decoder has drifted. MISMATCH//GUARD investigates:
 
-Semantic communication systems aim to preserve task-relevant information rather than simply reconstruct transmitted bits. However, successful transmission does not necessarily guarantee that the receiver interprets the transmitted information correctly.
+> Can a receiver detect semantic decoder drift, distinguish it from wireless-channel impairments, and perform lightweight semantic attestation with manageable communication overhead and delay?
 
-A receiver's semantic decoder may become inconsistent with the transmitter even when the communication channel is functioning correctly. This creates a diagnostic challenge: how can a receiver distinguish semantic decoder mismatch from ordinary wireless-channel errors?
+This is an exploratory simulation project, not a complete 6G implementation or standardized protocol.
 
-MISMATCH//GUARD investigates the following research question:
+## Current research components
 
-> Can a receiver detect semantic decoder drift, distinguish it from channel-induced impairments, and perform lightweight semantic attestation with limited diagnostic communication overhead?
+### Baseline semantic attestation
+- Ten-class semantic identity codebook.
+- Controlled cyclic label-mapping drift.
+- Random unique challenge selection.
+- Analytical and Monte Carlo detection-probability validation.
 
-This work is motivated by the discussion of receiver-side decoder drift in:
+For ten classes, drift severity two, and five unique challenges:
 
-**Ioannou et al. (2026).** *Machine-Learned Mismatch and Task Preservation Beliefs in CoSMA DAI for Common Knowledge Aware Semantic Alignment.* Network, 6(3), 80.
+\[
+P(D)=1-\frac{\binom{8}{5}}{\binom{10}{5}}\approx77.78\%
+\]
 
-https://www.mdpi.com/2673-8732/6/3/80
+### Wireless-channel experiments
+- Sionna AWGN experiments.
+- Rayleigh block-fading experiments.
+- BPSK transmission and hard decoding.
+- Perfect and pilot-estimated channel-state comparisons.
 
-The project explores an experimental direction related to receiver-side decoder attestation. It does not claim to reproduce or solve the complete CoSMA DAI framework.
+### Adaptive attestation
+- Uncoded and fixed-repetition transmission.
+- SNR-dependent repetition policies.
+- Pilot-based SNR estimation.
+- Diagnostic communication-overhead measurements.
 
-## 2. What This Project Investigates
+The current thresholds are manually selected. Oracle-guided adaptation is an experimental reference, not a deployable receiver policy.
 
-The prototype currently contains four experimental areas:
+### CRC-protected semantic attestation
+- CRC-16/CCITT-FALSE protected challenge and response frames.
+- Retransmission handling.
+- CRC failure, protocol rejection, outage, and detection accounting.
+- Communication-overhead measurements.
 
-| Experiment | Purpose |
-|---|---|
-| Baseline semantic attestation | Evaluate detection of controlled decoder mismatch |
-| Wireless-channel experiments | Study semantic errors under AWGN and Rayleigh fading |
-| Channel-adaptive attestation | Compare uncoded, fixed-repetition and adaptive diagnostic transmission |
-| Pilot-estimated adaptation | Investigate whether pilot-derived SNR estimates can guide diagnostic transmission |
+The channel-attribution experiment includes a binary symmetric channel. CRC provides error detection, not cryptographic authentication; it does not prevent an active adversary from forging responses.
 
-### Experimental pipeline
+### MNIST stochastic task-head drift
+- Direct MNIST IDX loading.
+- A trained 784-256-128-10 multilayer perceptron.
+- Recorded reference-model test accuracy of 97.51%.
+- Reproducible stochastic perturbations to the final classifier layer.
+- Transmitter-held reference predictions.
+- CRC-protected image challenges and receiver-prediction responses.
+- Separation of CRC failures, protocol outages, and semantic mismatches.
+
+The current MNIST challenge carries a raw 28×28 image, not a compressed semantic representation. This is a task-head experiment, not a complete learned semantic communication system.
+
+## Experimental architecture
 
 ```text
                  Transmitter
                       |
-                Semantic labels
+             Reference task model
                       |
-                BPSK encoding
+             Select semantic input
                       |
-              Wireless channel
-                /           \
-             AWGN         Rayleigh
-                \           /
-                 Receiver
+             CRC-protected challenge
                       |
-              Semantic decoding
+                Communication
                       |
-              Decoder drift model
+             Receiver task model
                       |
-              Challenge-response
+              Semantic prediction
                       |
-             Attestation decision
+             CRC-protected response
                       |
-          Detection / false-positive
-             / overhead metrics
+             Reference comparison
+                      |
+              Attestation decision
+                      |
+       Detection / outage / overhead metrics
 ```
 
-The implementation uses a controlled ten-class label space and a four-bit binary representation for each class.
+Different experiments currently use different channel and protocol assumptions. This diagram describes the research direction, not a claim that every component has been integrated into one end-to-end system.
 
-## 3. Methodology
+## Preliminary findings
 
-### 3.1 Semantic decoder drift
+Experiments investigate analytical versus Monte Carlo detection probability, semantic errors under simulated AWGN and Rayleigh fading, false-alarm/detection/overhead trade-offs, pilot-based SNR estimation, CRC-protected challenge-response attribution, and stochastic parameter drift in a trained MNIST task head.
 
-Decoder mismatch is represented through a controlled cyclic permutation of a subset of the ten semantic labels.
+All results are preliminary and must be interpreted within the assumptions of their individual experiments. Consult experiment documentation and result files for configurations, seeds, metrics, and limitations.
 
-Drift severity ranges from 0 to 10:
-- Severity 0 represents a healthy receiver.
-- Higher severity represents an increasing number of remapped labels.
-- This is a synthetic label-mapping mismatch, not neural-network parameter drift.
+## Limitations
 
-### 3.2 Challenge-response attestation
+The project does not yet implement:
+- A complete learned semantic encoder-decoder communication system.
+- A complete OFDM-based 5G or 6G physical layer.
+- A standardized 3GPP 6G protocol.
+- Real-time radio hardware or over-the-air experiments.
+- A fully integrated channel-aware semantic attestation system.
+- A validated adversarial receiver security model.
+- A deployment-ready drift detector.
 
-The receiver is evaluated using randomly selected, unique semantic challenges.
+The MNIST drift model uses controlled perturbations to the classifier's final layer. It is not claimed to represent every realistic form of decoder drift. CRC is not cryptographic authentication.
 
-The expected and decoded responses are compared to determine whether a mismatch is detected.
-
-The principal metrics are:
-- Detection rate.
-- False-positive rate.
-- Wilson confidence intervals.
-- Number of diagnostic symbols transmitted.
-
-For ten classes, drift severity two, and five unique challenges, the ideal noiseless detection probability is:
-
-\[
-P(D)=1-\frac{\binom{8}{5}}{\binom{10}{5}}
-\approx 77.78\%
-\]
-
-This provides a theoretical reference for the controlled challenge-sampling experiment.
-
-### 3.3 Wireless-channel evaluation
-
-The simulation includes:
-- Sionna AWGN channel experiments.
-- Sionna Rayleigh block-fading experiments.
-- Perfect and pilot-estimated channel-state comparisons.
-- BPSK modulation and hard decoding.
-
-The Rayleigh experiment uses a flat block-fading model with one fading coefficient per frame.
-
-### 3.4 Channel-adaptive attestation
-
-Three diagnostic transmission strategies are compared:
-
-1. **Uncoded:** One transmission per encoded bit.
-2. **Fixed repetition:** Three repetitions per encoded bit.
-3. **Oracle-guided adaptation:** Repetition count selected using the actual simulated SNR.
-
-The current adaptive policy is:
-
-| Simulated SNR | Repetitions |
-|---|---:|
-| ≤ 2 dB | 5 |
-| > 2 and ≤ 8 dB | 3 |
-| > 8 dB | 1 |
-
-The oracle strategy is an experimental reference, not a deployable receiver policy, because it uses the actual simulated SNR.
-
-### 3.5 Pilot-estimated adaptation
-
-A separate experiment investigates whether the receiver can estimate SNR using known BPSK pilot symbols.
-
-The current implementation:
-- Uses 64 known pilot symbols per trial.
-- Estimates noise power from pilot residuals.
-- Converts the estimate into an SNR estimate.
-- Selects the repetition policy using that estimate.
-- Includes pilot symbols in diagnostic-overhead calculations.
-
-The pilot experiment assumes a stationary AWGN channel shared by the pilot and diagnostic transmissions.
-
-## 4. Preliminary Experimental Results
-
-All results below are simulation findings, not measurements from a deployed wireless system.
-
-### 4.1 Pilot-estimated SNR
-
-Across three random seeds and 10,000 trials per seed:
-
-| Actual SNR | Mean estimated SNR | Estimation SD |
-|---:|---:|---:|
-| 0 dB | 0.037 dB | 0.546 dB |
-| 2 dB | 2.037 dB | 0.544 dB |
-| 4 dB | 4.036 dB | 0.548 dB |
-| 6 dB | 6.035 dB | 0.545 dB |
-| 8 dB | 8.032 dB | 0.545 dB |
-| 10 dB | 10.037 dB | 0.546 dB |
-| 12 dB | 12.037 dB | 0.547 dB |
-
-The estimator tracks the simulated AWGN SNR reasonably well in mean. However, estimation uncertainty around policy thresholds can change the selected repetition count.
-
-### 4.2 Healthy receiver false-positive rates
-
-The following values are pooled across three seeds, with 10,000 trials per seed.
-
-| SNR | Uncoded | Fixed ×3 | Oracle adaptive | Pilot estimated |
-|---:|---:|---:|---:|---:|
-| 0 dB | 95.68% | 50.52% | 15.75% | 15.85% |
-| 2 dB | 77.83% | 15.71% | 1.87% | 8.57% |
-| 4 dB | 39.40% | 1.82% | 1.89% | 1.77% |
-| 6 dB | 9.08% | 0.073% | 0.040% | 0.063% |
-| 8 dB | 0.61% | 0 observed | 0.0067% | 0.433% |
-| 10 dB | 0.010% | 0 observed | 0.020% | 0.0067% |
-| 12 dB | 0 observed | 0 observed | 0 observed | 0 observed |
-
-A zero observed false-positive rate does not establish a true zero probability.
-
-### 4.3 Drift detection
-
-For drift severity two:
-
-| SNR | Uncoded | Fixed ×3 | Oracle adaptive | Pilot estimated |
-|---:|---:|---:|---:|---:|
-| 0 dB | 98.60% | 88.24% | 80.94% | 81.05% |
-| 2 dB | 94.18% | 81.03% | 78.51% | 79.84% |
-| 4 dB | 85.88% | 78.55% | 78.50% | 78.48% |
-| 6 dB | 79.54% | 77.81% | 77.83% | 77.82% |
-| 8 dB | 77.83% | 77.71% | 77.71% | 77.75% |
-| 10 dB | 77.92% | 77.92% | 77.92% | 77.92% |
-| 12 dB | 77.34% | 77.34% | 77.34% | 77.34% |
-
-High detection rates at low SNR must be interpreted alongside false positives. Channel noise can cause healthy receivers to trigger alarms.
-
-### 4.4 Diagnostic symbol overhead
-
-At 12 dB, the average diagnostic symbol overhead per trial is:
-
-| Strategy | Symbols per trial |
-|---|---:|
-| Uncoded | 40 |
-| Fixed ×3 | 120 |
-| Oracle adaptive | 40 |
-| Pilot estimated | 104 |
-
-Pilot-estimated adaptation reduces overhead relative to fixed repetition at this operating point, but it remains more expensive than oracle-guided adaptation because pilot symbols must also be transmitted.
-
-### 4.5 Interpretation
-
-The experiments demonstrate a measurable trade-off between diagnostic reliability, false alarms and communication overhead.
-
-The pilot estimator performs reasonably under the assumed stationary AWGN model. However, its estimates can cross the hand-selected repetition-policy thresholds, particularly near 2 dB and 8 dB. This can increase false positives and diagnostic overhead.
-
-The current results do **not** establish that pilot-estimated adaptation is superior to fixed repetition or oracle-guided adaptation. Improving the policy and evaluating it under more realistic channel conditions remain open research tasks.
-
-## 5. Repository Structure
+## Repository structure
 
 ```text
 MISMATCH-GUARD/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── configs/
 ├── data/
+├── experiments/
 ├── notebooks/
 ├── paper/
-│   └── experimental_run_001/
 ├── results/
-│   ├── figures/
-│   ├── adaptive_attestation/
-│   └── pilot_adaptive_attestation/
 ├── src/
 │   └── mismatch_guard/
-│       ├── semantic.py
-│       ├── drift.py
-│       ├── attestation.py
-│       ├── metrics.py
-│       ├── experiments.py
-│       ├── channel.py
-│       ├── noise_experiment.py
-│       ├── sionna_experiment.py
-│       ├── full_experiment_suite.py
-│       ├── adaptive_attestation.py
-│       └── pilot_adaptive_attestation.py
 ├── tests/
-│   └── test_baseline.py
-├── requirements.txt
-└── README.md
+├── CITATION.cff
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── README.md
+├── ROADMAP.md
+├── SECURITY.md
+└── requirements.txt
 ```
 
-## 6. Installation
+Datasets, model checkpoints, and generated outputs may be excluded from version control. Follow each experiment's instructions for data preparation.
 
-The experiments were developed on an Apple Silicon MacBook Air M4 using CPU execution.
+## Installation
 
-Create and activate a virtual environment:
+The recorded development environment used Python 3.13.5, PyTorch 2.15.0, and Sionna 2.2.1.
 
 ```bash
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-```
-
-Install the packages listed in `requirements.txt`:
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-The channel experiments additionally require PyTorch and NVIDIA Sionna:
+Verify key packages:
 
 ```bash
-python -m pip install torch==2.15.0 sionna==2.2.1
+python -c "import torch, sionna, numpy; print('PyTorch:', torch.__version__); print('Sionna:', sionna.__version__); print('NumPy:', numpy.__version__)"
 ```
 
-The versions above reflect the development environment. Package availability and compatibility can vary by operating system and Python version.
+Package compatibility and performance depend on operating system, Python version, and hardware.
 
-Verify the installation:
+## Tests
 
-```bash
-python -c "import torch, sionna; print('PyTorch:', torch.__version__); print('Sionna:', sionna.__version__)"
-```
-
-## 7. Running the Experiments
-
-Run commands from the repository root with the virtual environment activated.
-
-### Full channel and baseline experiment suite
-
-```bash
-python -m src.mismatch_guard.full_experiment_suite
-```
-
-### Channel-adaptive attestation
-
-```bash
-python -m src.mismatch_guard.adaptive_attestation
-```
-
-### Pilot-estimated adaptive attestation
-
-```bash
-python -m src.mismatch_guard.pilot_adaptive_attestation
-```
-
-### Tests
+Run from the repository root:
 
 ```bash
 pytest -q
 ```
 
-The current baseline test suite has been validated with four passing tests.
+## Running experiments
 
-Experimental scripts write their generated CSV, JSON and figure outputs into the corresponding `results/` directories. Running an experiment again may overwrite its previous outputs.
+Examples of existing experiment modules:
 
-The checked-in result files provide the experimental snapshots used in this README.
+```bash
+python -m src.mismatch_guard.full_experiment_suite
+python -m src.mismatch_guard.adaptive_attestation
+python -m src.mismatch_guard.pilot_adaptive_attestation
+```
 
-## 8. Limitations
+For MNIST experiments, consult the relevant scripts in `experiments/` and prepare the dataset and reference checkpoint as documented. Check output paths before rerunning experiments because existing results may be overwritten.
 
-This repository is an exploratory simulation prototype. Its current limitations include:
+## Contributing
 
-- The semantic task is represented by a controlled ten-class label space, not a learned semantic encoder-decoder.
-- Decoder drift is implemented as a synthetic cyclic label permutation.
-- The diagnostic transmission uses BPSK and repetition coding rather than an optimized channel code.
-- The adaptive policy uses manually selected SNR thresholds.
-- Pilot-based estimation is evaluated under stationary AWGN assumptions.
-- The Rayleigh experiment uses a simplified block-fading model.
-- The experiments do not implement a complete OFDM-based 5G/6G physical layer.
-- No real-time latency, energy consumption, hardware performance or over-the-air evaluation has been conducted.
-- The local HMAC and nonce-state checks are software-level tests, not a complete wireless security evaluation.
-- The sequential attestation experiment uses an idealized channel and should not be compared directly with noisy-channel results.
+Contributions are welcome from students, researchers, and engineers interested in semantic communications, AI-native networks, wireless channel modelling, machine learning for communications, statistical detection, and reproducible research.
 
-The work does not claim a complete 6G implementation, a standardized protocol, or integration with NVIDIA Aerial.
+Contributions need not be code. Literature reviews, theoretical analysis, experiment proposals, statistical validation, and documentation are valuable.
 
-## 9. Future Research Directions
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), browse open issues, or open a research proposal.
 
-Potential next steps include:
+## Research roadmap
 
-1. Robust adaptive policies that account for SNR-estimation uncertainty.
-2. Pilot-budget and threshold-sensitivity studies.
-3. Evaluation under time-varying fading and imperfect channel estimation.
-4. More realistic semantic encoder-decoder models.
-5. Joint evaluation of channel impairment and semantic decoder mismatch.
-6. Diagnostic latency and energy-cost measurements.
-7. Evaluation with more realistic physical-layer configurations.
+See [ROADMAP.md](ROADMAP.md) for current open questions and potential contribution areas.
 
-## 10. Reproducibility
+## Research background
 
-The repository includes:
-- Experimental configuration JSON files.
-- Per-seed result CSV files.
-- Aggregated summary CSV files.
-- Generated figures.
-- Baseline tests.
+This project is partly motivated by:
 
-Random seeds used in the adaptive experiments are recorded in their configuration and result files.
+Ioannou et al. (2026), *Machine-Learned Mismatch and Task Preservation Beliefs in CoSMA DAI for Common Knowledge Aware Semantic Alignment*, Network, 6(3), 80.
 
-For research comparisons, use the same challenge-sampling procedure and channel assumptions. In particular, distinguish ideal-channel, noisy-channel and oracle-guided experiments.
+https://www.mdpi.com/2673-8732/6/3/80
 
-## 11. Acknowledgements
+MISMATCH//GUARD explores an experimental direction related to receiver-side semantic attestation. It does not claim to reproduce or solve the complete CoSMA DAI framework.
 
-This exploration was motivated by research on semantic alignment and mismatch detection in CoSMA DAI.
+## NVIDIA 6G Developer Program
 
-The project uses [NVIDIA Sionna](https://nvlabs.github.io/sionna/) for physical-layer simulation.
+The author participates in the NVIDIA 6G Developer Program. MISMATCH//GUARD is an independent research project. This does not imply NVIDIA sponsorship, endorsement, employment, collaboration, or official integration with NVIDIA products. NVIDIA Sionna is used as a simulation framework in selected experiments.
 
-The author is a member of the NVIDIA 6G Developer Program. This project is an independent research exploration and is not an official NVIDIA project or endorsement.
-
-## 12. Author
+## Author
 
 **Sreevatsa Rajesh**  
-Mathematics and Computing  
-Manipal Institute of Technology
+Mathematics and Computing, Manipal Institute of Technology
 
-GitHub: https://github.com/sreevatsarajesh
+- GitHub: https://github.com/sreevatsa33
+- LinkedIn: https://www.linkedin.com/in/sreevatsa-rajesh-9118bb340
 
----
+## License
 
-*This repository is an ongoing exploratory research effort. Experimental findings are preliminary and should be interpreted within the stated simulation assumptions.*
+Software in this repository is licensed under the Apache License 2.0; see [LICENSE](LICENSE). This license does not automatically apply to external datasets, third-party dependencies, research papers, or other separately licensed materials.
