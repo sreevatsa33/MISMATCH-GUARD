@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use MISMATCH//GUARD in research, please cite the repository and identify the version or commit used."
+title: "MISMATCH//GUARD: Receiver-Side Semantic Integrity Monitoring for AI-Native 6G Communications"
+type: software
+authors:
+  - family-names: Rajesh
+    given-names: Sreevatsa
+repository-code: "https://github.com/sreevatsa33/MISMATCH-GUARD"
+abstract: "An exploratory research prototype investigating receiver-side semantic decoder drift detection, channel impairment attribution, and semantic attestation."
+license: Apache-2.0

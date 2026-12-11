@@ -1,0 +1,33 @@
+name: Experiment proposal
+description: Propose a reproducible experiment or evaluation.
+title: "[Experiment]: "
+labels: ["experiment", "research"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question and hypothesis
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Proposed method
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Dataset, model, channel, parameters, and baselines
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Evaluation metrics and statistical plan
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: Expected limitations and relevant literature

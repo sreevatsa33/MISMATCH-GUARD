@@ -1,0 +1,23 @@
+name: Research discussion
+description: Discuss a research question, theory, or related work.
+title: "[Research]: "
+labels: ["research"]
+body:
+  - type: textarea
+    id: topic
+    attributes:
+      label: Research question or observation
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Motivation and related work
+  - type: textarea
+    id: discussion
+    attributes:
+      label: Proposed reasoning or approach
+  - type: textarea
+    id: references
+    attributes:
+      label: References
