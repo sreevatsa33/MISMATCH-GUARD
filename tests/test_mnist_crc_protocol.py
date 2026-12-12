@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from src.mismatch_guard.bit_channel import BinarySymmetricChannel
 from src.mismatch_guard.mnist_data import load_mnist
@@ -11,6 +12,31 @@ from src.mismatch_guard.frame import CHALLENGE_FRAME, decode_frame, encode_frame
 class AlwaysBadCRCChannel:
     def transmit(self, packet):
         return packet[:-2] + b"\x00\x00", 1
+
+
+class FailFirstChallengeChannel:
+    def __init__(self):
+        self.calls = 0
+
+    def transmit(self, packet):
+        self.calls += 1
+        if self.calls == 1:
+            return packet[:-2] + b"\x00\x00", 1
+        return packet, 0
+
+
+class InvalidPredictionReceiver:
+    n_classes = 10
+
+    def predict(self, image):
+        return 10
+
+
+class WrongClassCountReceiver:
+    n_classes = 9
+
+    def predict(self, image):
+        return 0
 
 
 def create_probe_bank():
@@ -105,9 +131,67 @@ def test_probe_bank_rejects_invalid_payload():
     images, labels, reference = create_probe_bank()
     probes = MNISTProbeBank(images, labels, reference)
 
-    try:
+    with pytest.raises(ValueError):
         probes.decode_features(b"\x00" * 100)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("Invalid payload was accepted")
+
+
+def test_protocol_rejects_receiver_with_wrong_class_count():
+    images, labels, reference = create_probe_bank()
+    probes = MNISTProbeBank(images, labels, reference)
+
+    with pytest.raises(ValueError, match="class counts differ"):
+        run_mnist_crc_attestation(
+            probes,
+            WrongClassCountReceiver(),
+            BinarySymmetricChannel(0.0, seed=42),
+            challenge_count=1,
+        )
+
+
+def test_protocol_rejects_invalid_receiver_prediction():
+    images, labels, reference = create_probe_bank()
+    probes = MNISTProbeBank(images, labels, reference)
+
+    with pytest.raises(ValueError, match="invalid class prediction"):
+        run_mnist_crc_attestation(
+            probes,
+            InvalidPredictionReceiver(),
+            BinarySymmetricChannel(0.0, seed=42),
+            challenge_count=1,
+            rng=np.random.default_rng(42),
+        )
+
+
+def test_protocol_preserves_successful_probes_after_partial_outage():
+    images, labels, reference = create_probe_bank()
+    probes = MNISTProbeBank(images, labels, reference)
+    receiver = MNISTTaskHead()
+
+    result = run_mnist_crc_attestation(
+        probes,
+        receiver,
+        FailFirstChallengeChannel(),
+        challenge_count=2,
+        max_retries=0,
+        rng=np.random.default_rng(42),
+    )
+
+    assert result.outage
+    assert result.completed_probes == 1
+    assert result.probe_count == 2
+    assert result.crc_failures == 1
+    assert result.mismatch_count == 0
+    assert not result.detected
+
+
+def test_protocol_rejects_zero_challenges():
+    images, labels, reference = create_probe_bank()
+    probes = MNISTProbeBank(images, labels, reference)
+
+    with pytest.raises(ValueError, match="Invalid challenge count"):
+        run_mnist_crc_attestation(
+            probes,
+            MNISTTaskHead(),
+            BinarySymmetricChannel(0.0, seed=42),
+            challenge_count=0,
+        )
